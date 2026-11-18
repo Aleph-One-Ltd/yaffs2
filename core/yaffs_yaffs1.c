@@ -213,10 +213,13 @@ int yaffs1_scan(struct yaffs_dev *dev)
 
 				/* If the oh structure is small (due to
 				 * encryption) then copy recover the hammered
-				 * fields from the inband stadowed position.
+				 * fields from the inband shadowed position and
+				 * zero out file_size_high.
 				 */
 				if (dev->data_bytes_per_chunk <
 				    sizeof(struct yaffs_obj_hdr)) {
+					oh->file_size_high = 0;
+					oh->reserved[0] = 0;
 					oh->shadows_obj =
 						oh->inband_shadowed_obj_id;
 					oh->is_shrink = oh->inband_is_shrink;
