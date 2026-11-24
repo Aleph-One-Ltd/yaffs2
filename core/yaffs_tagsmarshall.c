@@ -62,7 +62,8 @@ static int yaffs_tags_marshall_write(struct yaffs_dev *dev,
 
 		/* The encryption step places data into the transfer buffer. */
 		retval = yaffs_encryption_encrypt(dev,
-					data, dev->payload_bytes_per_chunk);
+					data, dev->payload_bytes_per_chunk,
+					nand_chunk);
 		retval = dev->drv.drv_write_chunk_fn(dev, nand_chunk,
 			transfer_buffer, dev->param.total_bytes_per_chunk,
 			NULL, 0);
@@ -71,7 +72,8 @@ static int yaffs_tags_marshall_write(struct yaffs_dev *dev,
 
 		/* The encryption step places data into the transfer buffer. */
 		retval = yaffs_encryption_encrypt(dev,
-					data, dev->payload_bytes_per_chunk);
+					data, dev->payload_bytes_per_chunk,
+					nand_chunk);
 		retval = dev->drv.drv_write_chunk_fn(dev, nand_chunk,
 			transfer_buffer, dev->param.total_bytes_per_chunk,
 			packed_tags_ptr, packed_tags_size);
@@ -138,7 +140,8 @@ static int yaffs_tags_marshall_read(struct yaffs_dev *dev,
 	/* Note encryption functions should return 0. */
 	if (data)
 		ret_enc = yaffs_encryption_decrypt(dev,
-					   data, dev->payload_bytes_per_chunk);
+					data, dev->payload_bytes_per_chunk,
+					nand_chunk);
 	if (ret_enc != 0)
 		retval = YAFFS_FAIL;
 

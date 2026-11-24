@@ -270,7 +270,8 @@ static int yaffs_tags_compat_wr(struct yaffs_dev *dev,
 
 	if (data)
 		yaffs_encryption_encrypt(dev,
-					 data, dev->payload_bytes_per_chunk);
+					 data, dev->payload_bytes_per_chunk,
+					 nand_chunk);
 
 	/*
 	 * The encryption step has placed the data into the transfer_buffer, if
@@ -357,7 +358,8 @@ static int yaffs_tags_compat_rd(struct yaffs_dev *dev,
 
 	if (data)
 		yaffs_encryption_decrypt(dev,
-					 data, dev->payload_bytes_per_chunk);
+					 data, dev->payload_bytes_per_chunk,
+					 nand_chunk);
 
 	return YAFFS_OK;
 }

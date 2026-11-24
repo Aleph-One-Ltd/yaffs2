@@ -641,9 +641,9 @@ struct yaffs_driver {
 
 struct yaffs_encryptor {
 	int (*enc_encrypt_fn) (struct yaffs_dev *dev,
-			       const u8 *data, int data_len);
+			       const u8 *data, int data_len, int nand_chunk);
 	int (*enc_decrypt_fn) (struct yaffs_dev *dev,
-				   u8 *data, int data_len);
+				   u8 *data, int data_len, int nand_chunk);
 	const u8 *(*enc_get_write_buffer_fn) (struct yaffs_dev *dev,
 					      const u8 *data_buffer);
 	u8 *(*enc_get_read_buffer_fn) (struct yaffs_dev *dev,

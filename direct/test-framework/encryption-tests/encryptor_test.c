@@ -30,6 +30,7 @@
 #include "yaffs_encrypt_mbedtls.h"
 
 extern int verbose;
+extern u32 yaffs_trace_mask;
 
 int is_null_encryptor;
 
@@ -269,7 +270,7 @@ static int test_erased_chunk_read(struct yaffs_tester *tester)
 	memset(read_buffer, 0xff, dev->param.total_bytes_per_chunk);
 
 	ret = yaffs_encryption_decrypt(dev, result_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 0);
 	if (ret != 0) {
 		printf("Expecting decryption function to return 0.\n");
 		return -1;
@@ -313,7 +314,7 @@ static int test_basic_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Encrypting start plaintext buffer\n");
 	ret = yaffs_encryption_encrypt(dev, start_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 0);
 	if (ret != 0) {
 		printf("Expecting encryption function to return 0.\n");
 		return -1;
@@ -337,7 +338,7 @@ static int test_basic_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Decrypt into output plaintext buffer\n");
 	ret = yaffs_encryption_decrypt(dev, output_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 0);
 	if (ret != 0) {
 		printf("Expecting decryption function to return 0.\n");
 		return -1;
@@ -396,7 +397,7 @@ static int test_repeat_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Encrypting start plaintext buffer first time\n");
 	ret = yaffs_encryption_encrypt(dev, start_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 0);
 	if (ret != 0) {
 		printf("Expecting encryption function to return 0.\n");
 		return -1;
@@ -415,7 +416,7 @@ static int test_repeat_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Encrypting start plaintext buffer second time\n");
 	ret = yaffs_encryption_encrypt(dev, start_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 1);
 	if (ret != 0) {
 		printf("Expecting encryption function to return 0.\n");
 		return -1;
@@ -457,7 +458,7 @@ static int test_repeat_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Decrypt into output plaintext buffer\n");
 	ret = yaffs_encryption_decrypt(dev, output_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 0);
 	if (ret != 0) {
 		printf("Expecting decryption function to return 0.\n");
 		return -1;
@@ -481,7 +482,7 @@ static int test_repeat_encrypt_decrypt(struct yaffs_tester *tester)
 
 	dprintf("Decrypt into output plaintext buffer\n");
 	ret = yaffs_encryption_decrypt(dev, output_buffer,
-				       dev->payload_bytes_per_chunk);
+				       dev->payload_bytes_per_chunk, 1);
 	if (ret != 0) {
 		printf("Expecting decryption function to return 0.\n");
 		return -1;

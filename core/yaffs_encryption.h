@@ -30,9 +30,11 @@ int yaffs_encryption_get_reserved_bytes(struct yaffs_dev *dev);
 const char * yaffs_encryption_get_name(struct yaffs_dev *dev);
 
 int yaffs_encryption_encrypt(struct yaffs_dev *dev,
-			     const u8 *data, int data_len);
+			     const u8 *data, int data_len,
+			     int nand_chunk);
 int yaffs_encryption_decrypt(struct yaffs_dev *dev,
-			     u8 *data, int data_len);
+			     u8 *data, int data_len,
+			     int nand_chunk);
 u8 *yaffs_encryption_get_read_buffer(struct yaffs_dev *dev,
 				     u8 *buffer);
 const u8 *yaffs_encryption_get_write_buffer(struct yaffs_dev *dev,

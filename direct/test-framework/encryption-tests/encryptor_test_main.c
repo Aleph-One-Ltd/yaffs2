@@ -22,9 +22,10 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <stdlib.h>
-
+#include "yaffs_guts.h"
 #include "encryptor_test.h"
 
+u32 yaffs_trace_mask = ~0;
 int random_seed;
 int verbose;
 

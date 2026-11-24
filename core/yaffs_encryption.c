@@ -21,21 +21,23 @@
  * that reads/writes transfer directly into the data buffer.
  */
 static int yaffs_enc_null_encrypt(struct yaffs_dev *dev,
-				  const u8 *data, int data_len)
+				  const u8 *data, int data_len, int nand_chunk)
 {
 	(void) dev;
 	(void) data;
 	(void) data_len;
+	(void) nand_chunk;
 
 	return 0;
 }
 
 static int yaffs_enc_null_decrypt(struct yaffs_dev *dev,
-				  u8 *data, int data_len)
+				  u8 *data, int data_len, int nand_chunk)
 {
 	(void) dev;
 	(void) data;
 	(void) data_len;
+	(void) nand_chunk;
 
 	return 0;
 }
@@ -84,14 +86,18 @@ static int yaffs_encryption_initialise_null(struct yaffs_dev *dev)
  * Wrapper functions.
  */
 
-int yaffs_encryption_encrypt(struct yaffs_dev *dev, const u8 *data, int data_len)
+int yaffs_encryption_encrypt(struct yaffs_dev *dev,
+			     const u8 *data, int data_len,
+			     int nand_chunk)
 {
-	return dev->enc.enc_encrypt_fn(dev, data, data_len);
+	return dev->enc.enc_encrypt_fn(dev, data, data_len, nand_chunk);
 }
 
-int yaffs_encryption_decrypt(struct yaffs_dev *dev, u8 *data, int data_len)
+int yaffs_encryption_decrypt(struct yaffs_dev *dev,
+			     u8 *data, int data_len,
+			     int nand_chunk)
 {
-	return dev->enc.enc_decrypt_fn(dev, data, data_len);
+	return dev->enc.enc_decrypt_fn(dev, data, data_len, nand_chunk);
 }
 
 u8 *yaffs_encryption_get_read_buffer(struct yaffs_dev *dev, u8 *buffer)

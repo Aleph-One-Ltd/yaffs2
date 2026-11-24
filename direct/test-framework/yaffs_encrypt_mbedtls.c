@@ -188,11 +188,14 @@ static u8 *yaffs_encrypt_mbedtls_get_read_buffer(struct yaffs_dev *dev,
  * This function is expected to return 0 for a success.
  */
 static int yaffs_encrypt_mbedtls_encrypt(struct yaffs_dev *dev,
-					 const u8 *data, int data_len)
+					 const u8 *data, int data_len,
+					 int nand_chunk)
 {
 	struct yaffs_enc_context *context = dev_to_context(dev);
 	int eret = 0;
 	u8 *encrypt_payload;
+
+	(void) nand_chunk;	/* Unused here */
 
 	encrypt_payload = &context->encrypted_buffer[IV_SIZE_BYTES];
 
@@ -236,12 +239,15 @@ static int yaffs_encrypt_mbedtls_encrypt(struct yaffs_dev *dev,
  * This function is expected to return 0.
  */
 static int yaffs_encrypt_mbedtls_decrypt(struct yaffs_dev *dev,
-					 u8 *data, int data_len)
+					 u8 *data, int data_len,
+					 int nand_chunk)
 {
 	struct yaffs_enc_context *context = dev_to_context(dev);
 	int eret = 0;
 	u8 *decrypt_iv;
 	u8 *decrypt_payload;
+
+	(void) nand_chunk;	/* Unused here */
 
 	/*
 	 * Now we need to check if the chunk was erased. We can do that by
