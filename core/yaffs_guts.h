@@ -369,17 +369,18 @@ struct yaffs_obj_hdr {
 	u32 inband_is_shrink;
 
 	/*
-	 * The last 16 bytes might get overwritten in the case of an encrypted dev
-	 * using the 16 bytes for an IV.
+	 * The last 16 bytes might get overwritten in the case of an encrypted
+	 * dev using the 16 bytes for an IV.
 	 * To fix this we copy the inband_xxx values into these values and set
 	 * file_size_high to zero.
-	 * Note this only applies to yaffs1 mode with 512byte chunks using encryption.
+	 * Note this only applies to yaffs1 mode with 512byte chunks where some
+	 * bytes are consumed by encryption.
 	 * THis is not a common scenario. See core/yaffs_yaffs1.c
 	 */
 	u32 file_size_high;
 	u32 reserved[1];
 	int shadows_obj;	/* This object header shadows the
-				specified object if > 0 */
+				   specified object if > 0 */
 
 	/* is_shrink applies to object headers written when wemake a hole. */
 	u32 is_shrink;
