@@ -142,7 +142,7 @@ void ynorsim_wr_one_word32(struct nor_sim *sim, u32 * addr, u32 val)
 	}
 
 	for (i = 0; i < YNORSIM_BIT_CHANGES; i++) {
-		m = 1 << (rand() & 31);
+		m = 1 << (((u32)rand()) & 31);
 		if (!(m & val)) {
 			tmp &= ~m;
 			*addr = tmp;

@@ -26,16 +26,16 @@
 
 /* Extra flags applied to chunk_id */
 
-#define EXTRA_HEADER_INFO_FLAG	0x80000000
-#define EXTRA_SHRINK_FLAG	0x40000000
-#define EXTRA_SHADOWS_FLAG	0x20000000
-#define EXTRA_SPARE_FLAGS	0x10000000
+#define EXTRA_HEADER_INFO_FLAG	0x80000000U
+#define EXTRA_SHRINK_FLAG	0x40000000U
+#define EXTRA_SHADOWS_FLAG	0x20000000U
+#define EXTRA_SPARE_FLAGS	0x10000000U
 
-#define ALL_EXTRA_FLAGS		0xf0000000
+#define ALL_EXTRA_FLAGS		0xf0000000U
 
 /* Also, the top 4 bits of the object Id are set to the object type. */
 #define EXTRA_OBJECT_TYPE_SHIFT (28)
-#define EXTRA_OBJECT_TYPE_MASK  ((0x0f) << EXTRA_OBJECT_TYPE_SHIFT)
+#define EXTRA_OBJECT_TYPE_MASK  ((0x0fU) << EXTRA_OBJECT_TYPE_SHIFT)
 
 static void yaffs_dump_packed_tags2_tags_only(
 				const struct yaffs_packed_tags2_tags_only *ptt)

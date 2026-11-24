@@ -1125,10 +1125,10 @@ void yaffs_oh_atime_load(struct yaffs_obj *obj, struct yaffs_obj_hdr *oh);
 #define FSIZE_HIGH(fsize) 0
 #define FSIZE_COMBINE(high, low) (low)
 #else
-#define FSIZE_LOW(fsize) ((fsize) & 0xffffffff)
-#define FSIZE_HIGH(fsize)(((fsize) >> 32) & 0xffffffff)
+#define FSIZE_LOW(fsize) ((fsize) & 0xffffffffU)
+#define FSIZE_HIGH(fsize)(((fsize) >> 32) & 0xffffffffU)
 #define FSIZE_COMBINE(high, low) ((((loff_t) (high)) << 32) | \
-					(((loff_t) (low)) & 0xFFFFFFFF))
+					(((loff_t) (low)) & 0xFFFFFFFFU))
 #endif
 
 
