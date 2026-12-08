@@ -12,6 +12,13 @@ functions to be twaeked for use with unicode.
 
 This is accomplished by the script called handle_common.sh.
 
+The script accepts an argument:
+copy : Copies in the common code.
+clean: Cleans out the common code.
+refresh: Refreshes after a change (equivalent to a clean followed by a
+copy).
+
 cd yaffs2/direct
-./handle_common.sh copy
+./handle_common.sh refresh
+
 
