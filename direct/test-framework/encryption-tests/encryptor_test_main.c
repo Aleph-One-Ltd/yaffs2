@@ -67,7 +67,7 @@ static void bad_usage(const char * str)
 	fprintf(stderr, "%s\n", str);
 	fprintf(stderr, "Usage: encryptor_test [options]\n");
 	fprintf(stderr, "options\n");
-	fprintf(stderr, " d  data_byes: Size of data page\n");
+	fprintf(stderr, " d  data_bytes: Size of data page\n");
 	fprintf(stderr, " t  type: \"inband\" or \"oob\"\n");
 	fprintf(stderr, " e encryptor: encryptor id\n");
 	fprintf(stderr, " v: verbose\n");
