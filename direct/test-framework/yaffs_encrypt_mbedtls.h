@@ -17,7 +17,8 @@
 
 #include "yaffs_guts.h"
 
-int yaffs_encrypt_mbedtls_install(struct yaffs_dev *dev, const u8 *key,
-				  int key_size_bytes);
+int yaffs_encrypt_mbedtls_install(struct yaffs_dev *dev,
+				  const u8 *key, int key_size_bytes,
+				  u32 seed);
 
 #endif

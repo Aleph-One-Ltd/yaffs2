@@ -47,7 +47,7 @@ static unsigned char key[16] =
 
 static void do_install_mbedtls_encryptor(struct yaffs_dev *dev)
 {
-	yaffs_encrypt_mbedtls_install(dev, key, sizeof(key));
+	yaffs_encrypt_mbedtls_install(dev, key, sizeof(key), rand());
 }
 
 static void do_install_null_encryptor(struct yaffs_dev *dev)

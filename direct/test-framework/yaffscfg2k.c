@@ -83,10 +83,10 @@ int yaffs_start_up(void)
 	 * encryption layer after creating the dev.
 	 */
 	dev = yaffs_nor_install_drv("nor_enc", "emfile-nor_enc");
-	yaffs_encrypt_mbedtls_install(dev, key, 16);
+	yaffs_encrypt_mbedtls_install(dev, key, 16, rand());
 
 	dev = yaffs_nandsim_install_drv("nand_enc", "emfile-nand_enc", 256, 4, 1);
-	yaffs_encrypt_mbedtls_install(dev, key, 16);
+	yaffs_encrypt_mbedtls_install(dev, key, 16, rand());
 
 	//yaffs_nandsim_install_drv("nand128MB", "emfile-nand128MB", 1024, 4, 1);
 	return 0;

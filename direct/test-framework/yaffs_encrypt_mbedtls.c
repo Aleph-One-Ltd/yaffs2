@@ -113,25 +113,44 @@
 #define KEY_SIZE_BYTES	(16)
 #define KEY_SIZE_BITS	(KEY_SIZE_BYTES * 8)
 
-/* To run a dummy check without actually encrypting, set JUST_COPY */
+/*
+ * To run a dummy check without actually encrypting, set JUST_COPY
+ */
 //#define JUST_COPY 1
 
 /*
  * Note the name should NOT have any spaces or such.
- * This is for the test tools.
+ * This is for the test tools. The name is purely cosmetic.
  */
 #define ENCRYPTOR_NAME  "yaffs_mbedtls_encryptor"
 
 /*
+ * Typically an encryptor will need a local encryption context to hold
+ * encryption state. Define struct yaffs_enc_context as required.
+ *
+ * Here we are holding:
+ * key
+ * iv
+ * aes contexts for encryption and decryption
+ * buffer for use during flash transfers.
+ * initialisation flag.
+ * seed used to randomise entropy.
+ *
  * mbedTLS cannot reuse one aes_context for both encoding and decoding,
  * so we have a choice, Either:
  * * Use a single context and reinitialise it for encoding or decoding on every
- *   use. Slightly slower, saves a small amount of memory.
+ *   use. This is slightly slower and saves a small amount of memory.
  * * Set up an encoding and a decoding context and initialise once at start up.
- *   Slightly faster, uses  a small amount of extra memory.
+ *   This is slightly faster and uses  a small amount of extra memory.
  *
- * We will do the latter here, but the previous version does the former
- * (look back in the git history).
+ * We will do the latter here, but the previous versions of the code in git
+ * does the former (look back in the git history).
+ *
+ * Note that the instance of the encryption is initialised in two steps:
+ * * during installation the encryption context is created and minimally
+ * initialised.
+ * * during the _init() function (ie. during mount) the rest of the context
+ * is initialised.
  */
 struct yaffs_enc_context {
 	u8 iv[IV_SIZE_BYTES];
@@ -140,6 +159,7 @@ struct yaffs_enc_context {
 	mbedtls_aes_context aes_decrypt;
 	u8 *encrypted_buffer;
 	int initialised;
+	u32 seed;
 };
 
 /*
@@ -177,7 +197,7 @@ static u8 *yaffs_encrypt_mbedtls_get_read_buffer(struct yaffs_dev *dev,
 {
 	struct yaffs_enc_context *context = dev_to_context(dev);
 
-	(void) data_buffer;
+	(void) data_buffer; /* Not used here. */
 
 	return context->encrypted_buffer;
 }
@@ -195,7 +215,7 @@ static int yaffs_encrypt_mbedtls_encrypt(struct yaffs_dev *dev,
 	int eret = 0;
 	u8 *encrypt_payload;
 
-	(void) nand_chunk;	/* Unused here */
+	(void) nand_chunk;	/* Not used here */
 
 	encrypt_payload = &context->encrypted_buffer[IV_SIZE_BYTES];
 
@@ -247,7 +267,7 @@ static int yaffs_encrypt_mbedtls_decrypt(struct yaffs_dev *dev,
 	u8 *decrypt_iv;
 	u8 *decrypt_payload;
 
-	(void) nand_chunk;	/* Unused here */
+	(void) nand_chunk;	/* Not used here */
 
 	/*
 	 * Now we need to check if the chunk was erased. We can do that by
@@ -286,16 +306,14 @@ static int yaffs_encrypt_mbedtls_decrypt(struct yaffs_dev *dev,
 }
 
 /*
- *
  * Just use mbedtls to randomise the IV. Could use other functions too.
  * This is only used once at start up. After that the AES undates the IV
  * after each use.
- *
- * NOTE: This is just a place holder that is not particularly secure.
  */
-static void randomise_iv(u8 *iv, int iv_size)
+static void randomise_iv(u8 *iv, int iv_size, u32 seed)
 {
 	int ret;
+	u32 seed_word = seed;
 	/*
 	 * The entropy and ctr_drbg are just used for providing random
 	 * data for the initial IV data.
@@ -307,7 +325,7 @@ static void randomise_iv(u8 *iv, int iv_size)
 	mbedtls_entropy_init(&entropy);
 	mbedtls_ctr_drbg_init(&ctr_drbg);
         mbedtls_ctr_drbg_seed( &ctr_drbg, mbedtls_entropy_func, &entropy,
-				(const unsigned char *) "RANDOM JUNK", 12);
+			(const unsigned char *) &seed_word, sizeof(seed_word));
 	ret = mbedtls_ctr_drbg_random(&ctr_drbg, iv, iv_size);
 	if (ret != 0)
 		printf("random function returned %d\n", ret);
@@ -329,14 +347,14 @@ static int yaffs_encrypt_mbedtls_init(struct yaffs_dev *dev)
 	buffer = kmalloc(dev->param.total_bytes_per_chunk, 0);
 
 	if (!buffer)
-		return 0;
+		return -1;
 
 	context->encrypted_buffer = buffer;
 	mbedtls_aes_init(&context->aes_encrypt);
 	mbedtls_aes_setkey_enc(&context->aes_encrypt, context->key, KEY_SIZE_BITS);
 	mbedtls_aes_init(&context->aes_decrypt);
 	mbedtls_aes_setkey_dec(&context->aes_decrypt, context->key, KEY_SIZE_BITS);
-	randomise_iv(context->iv, IV_SIZE_BYTES);
+	randomise_iv(context->iv, IV_SIZE_BYTES, context->seed);
 	context->initialised = 1;
 
 	return 0;
@@ -367,21 +385,27 @@ static int yaffs_encrypt_mbedtls_deinit(struct yaffs_dev *dev)
 }
 
 /*
- * The installer function just installs the various field: handler functions and
- * some values the rest of Yaffs needs to know about and a name (just for
+ * Typically, as in this example, the installer function is the only public
+ * function. The rest of the functions are accessed at a later stage through
+ * pointers in the encryption interface (set up by the installer).
+ *
+ * This installer function is called after the yaffs_dev struct has been
+ * configured but before the device is initialsed during the mount.
+ *
+ * The installer function just installs the various fields: handler functions
+ * and some values the rest of Yaffs needs to know about and a name (just for
  * debugging purposes).
  * Note that this should do the bare minimum context initialisation.
  * This function is expected to return 0.
  */
 int yaffs_encrypt_mbedtls_install(struct yaffs_dev *dev, const u8 *key,
-				  int key_size_bytes)
+				  int key_size_bytes, u32 seed)
 {
 	struct yaffs_enc_context *new_context;
 	struct yaffs_encryptor *enc;
 
 	if (key_size_bytes != KEY_SIZE_BYTES)
 		return -1;
-
 
 	/*
 	 * Set up the encryption context.
@@ -393,6 +417,7 @@ int yaffs_encrypt_mbedtls_install(struct yaffs_dev *dev, const u8 *key,
 	memset(new_context, 0, sizeof(struct yaffs_enc_context));
 
 	memcpy(new_context->key, key, key_size_bytes);
+	new_context->seed = seed;
 
 	/*
 	 * Hook up the context to the device so we can find it later.
