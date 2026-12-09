@@ -324,14 +324,14 @@ static void randomise_iv(u8 *iv, int iv_size, u32 seed)
 
 	mbedtls_entropy_init(&entropy);
 	mbedtls_ctr_drbg_init(&ctr_drbg);
-        mbedtls_ctr_drbg_seed( &ctr_drbg, mbedtls_entropy_func, &entropy,
+	mbedtls_ctr_drbg_seed( &ctr_drbg, mbedtls_entropy_func, &entropy,
 			(const unsigned char *) &seed_word, sizeof(seed_word));
 	ret = mbedtls_ctr_drbg_random(&ctr_drbg, iv, iv_size);
 	if (ret != 0)
 		printf("random function returned %d\n", ret);
 
-        mbedtls_entropy_free(&entropy);
-        mbedtls_ctr_drbg_free(&ctr_drbg);
+	mbedtls_entropy_free(&entropy);
+	mbedtls_ctr_drbg_free(&ctr_drbg);
 }
 
 /*
